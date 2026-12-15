@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: workflow
       POSTGRES_USER: workflow
-      POSTGRES_PASSWORD: workflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python3 scripts/init_env.py first}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U workflow -d workflow"]
       interval: 5s
@@ -44,7 +44,7 @@ services:
     build: .
     env_file: .env
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       bootstrap:
         condition: service_completed_successfully
