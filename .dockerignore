@@ -1,0 +1,16 @@
+# Exclude local credentials and Git history from image build context
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/credentials.json
+**/secrets/
+.git
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
