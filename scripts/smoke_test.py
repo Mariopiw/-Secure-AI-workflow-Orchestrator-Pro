@@ -1,6 +1,7 @@
 import os
 import time
 import httpx
+from app.core.config import settings
 
 BASE = os.getenv("BASE_URL", "http://localhost:8000")
 
@@ -10,8 +11,8 @@ def login(username, password):
     r.raise_for_status()
     return r.json()["access_token"]
 
-submitter = login("submitter", os.getenv("SUBMITTER_PASSWORD", "change-submit-password"))
-approver = login("approver", os.getenv("APPROVER_PASSWORD", "change-approve-password"))
+submitter = login(settings.bootstrap_submitter_username, os.getenv("SUBMITTER_PASSWORD", settings.bootstrap_submitter_password))
+approver = login(settings.bootstrap_approver_username, os.getenv("APPROVER_PASSWORD", settings.bootstrap_approver_password))
 headers = {"Authorization": f"Bearer {submitter}", "Idempotency-Key": "smoke-2026-0001"}
 payload = {
     "case_reference": "SMOKE-001",
