@@ -49,13 +49,7 @@ Requirements: Docker with Compose, available local ports, and enough memory for 
 git clone https://github.com/Mariopiw/-Secure-AI-workflow-Orchestrator-Pro.git
 cd -Secure-AI-workflow-Orchestrator-Pro
 
-cp .env.example .env
-openssl rand -hex 32
-
-# Edit .env before starting:
-# - JWT_SECRET and WEBHOOK_SIGNING_SECRET
-# - Bootstrap user passwords
-# - Database passwords; keep .env out of Git
+python3 scripts/init_env.py
 # Start in deterministic mock AI mode first
 docker compose up --build
 ~~~
@@ -64,7 +58,9 @@ API documentation: **http://localhost:8000/docs**
 
 Example workflow: acquire a token using <code>POST /auth/token</code>; submit via <code>POST /workflows</code> with an <code>Idempotency-Key</code>; allow background validation/triage; approve using a **separate approver identity** via <code>POST /workflows/{id}/decision</code>; inspect status and reconciliation as needed.
 
-The repository includes a smoke test in <code>scripts/smoke_test.py</code>. **Use only disposable seeded demo accounts and data**; read the script and environment first. The Docker Compose stack uses demonstration database credentials and is **not hardened for public exposure**.
+The repository includes a smoke test in <code>scripts/smoke_test.py</code>. **Use only disposable seeded demo accounts and data**; read the script and environment first. The Docker Compose stack uses generated credentials and binds the API to loopback. It is **not hardened for public exposure**.
+
+For an existing deployment, rotate the PostgreSQL role password and existing bootstrap account passwords before switching configuration; changing `.env` alone does not update stored passwords. Rotate signing keys in coordination with token and webhook consumers. Do not delete database volumes to rotate credentials.
 
 ## Unit tests and linting
 
@@ -74,6 +70,7 @@ Python **3.12+**:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev]'
+python3 scripts/init_env.py  # only if .env does not already exist
 pytest -q
 ruff check .
 ~~~
@@ -85,7 +82,7 @@ Tests cover AI triage behavior, state transitions, idempotency and persistence m
 - **AI is advisory:** approval is a deterministic role-controlled transition.
 - **No blind retries:** uncertain external effects move to a reconciliation state.
 - **Signed delivery:** outbound webhooks use an event identifier and HMAC signature, but receivers still need verification and deduplication.
-- **Secrets:** replace development bootstrap credentials and generated keys before any shared deployment.
+- **Secrets:** generate independent credentials locally; never commit them. Shared deployments require managed secrets and a separate deployment security review.
 - **Private by default:** run in a trusted lab environment. Do not expose the demo stack to the Internet.
 
 ## Documentation
